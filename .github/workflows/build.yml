@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract App Source ZIP
         run: |
-          unzip -o Compete-App-Source.zip -d .
+          unzip -o Compete-App-Source-Fixed.zip -d .
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
