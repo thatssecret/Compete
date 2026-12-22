@@ -1,4 +1,4 @@
-name: Build APK
+name: Build release APK
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -10,6 +10,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
       - name: Unzip and build
+        env:
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           shopt -s nullglob
           zips=(stage2*.zip)
@@ -17,9 +19,11 @@ jobs:
           unzip -o "${zips[0]}" -d work
           root=$(dirname "$(find work -name settings.gradle.kts | head -n 1)")
           if [ -f google-services.json ]; then cp google-services.json "$root/app/"; fi
+          cp upload.p12 "$root/app/"
           cd "$root"
-          gradle assembleDebug
+          gradle assembleRelease
           mkdir -p "$GITHUB_WORKSPACE/out"
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: out/app-debug.apk }
+        with: { name: apk, path: out/app-release.apk }
+        
